@@ -1,77 +1,83 @@
 public class QuantityMeasurementApp {
 
-    // ---------------- FEET CLASS ----------------
-    static class Feet {
-        private final Double value;
+    // ----------- ENUM FOR UNITS ----------------
+    enum Unit {
+        FEET(1.0),
+        INCH(1.0 / 12.0); // 1 inch = 1/12 feet
 
-        public Feet(Double value) {
+        private final double toFeetFactor;
+
+        Unit(double toFeetFactor) {
+            this.toFeetFactor = toFeetFactor;
+        }
+
+        public double toFeet(double value) {
+            return value * toFeetFactor;
+        }
+    }
+
+    // ----------- GENERIC LENGTH CLASS ----------------
+    static class QuantityLength {
+        private final Double value;
+        private final Unit unit;
+
+        public QuantityLength(Double value, Unit unit) {
             if (value == null) {
-                throw new IllegalArgumentException("Feet value cannot be null");
+                throw new IllegalArgumentException("Value cannot be null");
+            }
+            if (unit == null) {
+                throw new IllegalArgumentException("Unit cannot be null");
             }
             this.value = value;
+            this.unit = unit;
         }
 
-        public boolean equals(Feet other) {
-            if (other == null) {
-                return false;
-            }
-            return Double.compare(this.value, other.value) == 0;
-        }
-    }
-
-    // ---------------- INCH CLASS ----------------
-    static class Inch {
-        private final Double value;
-
-        public Inch(Double value) {
-            if (value == null) {
-                throw new IllegalArgumentException("Inch value cannot be null");
-            }
-            this.value = value;
+        // Convert to base unit (Feet)
+        public double toFeet() {
+            return unit.toFeet(value);
         }
 
-        public boolean equals(Inch other) {
-            if (other == null) {
-                return false;
-            }
-            return Double.compare(this.value, other.value) == 0;
+        // Equality check after conversion
+        public boolean equals(QuantityLength other) {
+            if (other == null) return false;
+
+            double thisInFeet = this.toFeet();
+            double otherInFeet = other.toFeet();
+
+            return Double.compare(thisInFeet, otherInFeet) == 0;
         }
     }
 
-    // ----------- STATIC METHODS ----------------
-    public static boolean compareFeet(Double value1, Double value2) {
-        Feet f1 = new Feet(value1);
-        Feet f2 = new Feet(value2);
-        return f1.equals(f2);
+    // ----------- STATIC METHOD ----------------
+    public static boolean compare(Double v1, Unit u1, Double v2, Unit u2) {
+        QuantityLength q1 = new QuantityLength(v1, u1);
+        QuantityLength q2 = new QuantityLength(v2, u2);
+        return q1.equals(q2);
     }
 
-    public static boolean compareInch(Double value1, Double value2) {
-        Inch i1 = new Inch(value1);
-        Inch i2 = new Inch(value2);
-        return i1.equals(i2);
-    }
-
-    // ---------------- MAIN METHOD ----------------
+    // ---------------- MAIN ----------------
     public static void main(String[] args) {
 
-        // Hardcoded values
-        Double feet1 = 5.0;
-        Double feet2 = 5.0;
-
-        Double inch1 = 12.0;
-        Double inch2 = 10.0;
-
         try {
-            boolean feetResult = compareFeet(feet1, feet2);
-            boolean inchResult = compareInch(inch1, inch2);
+            // Example 1: Same unit
+            boolean result1 = compare(5.0, Unit.FEET, 5.0, Unit.FEET);
 
-            System.out.println("Feet equality: " + feetResult);
-            System.out.println("Inch equality: " + inchResult);
+            // Example 2: Cross unit (1 ft = 12 inch)
+            boolean result2 = compare(1.0, Unit.FEET, 12.0, Unit.INCH);
+
+            // Example 3: Not equal
+            boolean result3 = compare(2.0, Unit.FEET, 20.0, Unit.INCH);
+
+            System.out.println("5 ft == 5 ft : " + result1);
+            System.out.println("1 ft == 12 inch : " + result2);
+            System.out.println("2 ft == 20 inch : " + result3);
 
         } catch (IllegalArgumentException e) {
             System.out.println("Error: " + e.getMessage());
         }
     }
 }
+
+
 
 
