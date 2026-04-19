@@ -1,15 +1,29 @@
-//TIP To <b>Run</b> code, press <shortcut actionId="Run"/> or
-// click the <icon src="AllIcons.Actions.Execute"/> icon in the gutter.
-public class Main {
-    public static void main(String[] args) {
-        //TIP Press <shortcut actionId="ShowIntentionActions"/> with your caret at the highlighted text
-        // to see how IntelliJ IDEA suggests fixing it.
-        System.out.printf("Hello and welcome!");
+public class QuantityMeasurementApp {
 
-        for (int i = 1; i <= 5; i++) {
-            //TIP Press <shortcut actionId="Debug"/> to start debugging your code. We have set one <icon src="AllIcons.Debugger.Db_set_breakpoint"/> breakpoint
-            // for you, but you can always add more by pressing <shortcut actionId="ToggleLineBreakpoint"/>.
-            System.out.println("i = " + i);
+    // Method to check equality of two feet values
+    public boolean areEqualFeet(Double value1, Double value2) {
+
+        // Validate inputs
+        if (value1 == null || value2 == null) {
+            throw new IllegalArgumentException("Values cannot be null");
+        }
+
+        // Compare values
+        return Double.compare(value1, value2) == 0;
+    }
+
+    // Main method for testing
+    public static void main(String[] args) {
+        QuantityMeasurementApp app = new QuantityMeasurementApp();
+
+        Double feet1 = 5.0;
+        Double feet2 = 5.0;
+
+        try {
+            boolean result = app.areEqualFeet(feet1, feet2);
+            System.out.println("Are both values equal? " + result);
+        } catch (IllegalArgumentException e) {
+            System.out.println("Error: " + e.getMessage());
         }
     }
 }
